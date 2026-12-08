@@ -295,6 +295,46 @@ class MY_Controller extends CI_Controller
 
 		return $validated;
 	}
+
+	/**
+	 * Parse and sanitize page & per_page query parameters for paginated admin tables.
+	 *
+	 * @param int $defaultPerPage
+	 * @return array{page: int, per_page: int}
+	 */
+	protected function paginationParams(int $defaultPerPage = 10): array
+	{
+		$page = filter_var($this->input->get('page'), FILTER_VALIDATE_INT, [
+			'options' => ['min_range' => 1, 'max_range' => 1000000],
+		]);
+		if ($page === false) {
+			$page = 1;
+		}
+
+		$perPage = filter_var($this->input->get('per_page'), FILTER_VALIDATE_INT, [
+			'options' => ['min_range' => 5, 'max_range' => 100],
+		]);
+		if ($perPage === false || !in_array($perPage, [5, 10, 25], true)) {
+			$perPage = $defaultPerPage;
+		}
+
+		return [
+			'page'     => (int) $page,
+			'per_page' => (int) $perPage,
+		];
+	}
+
+	/**
+	 * Store validation errors into session flashdata for modal-based CRUD redirects.
+	 *
+	 * @param ValidationException $e
+	 * @return void
+	 */
+	protected function flashValidationErrors(ValidationException $e): void
+	{
+		$messages = array_values($e->getErrors());
+		$this->session->set_flashdata('error', implode(' ', $messages));
+	}
 }
 
 /**

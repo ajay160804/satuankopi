@@ -17,55 +17,95 @@ class Settings extends Public_Controller
 
 	public function index(): void
 	{
-		$values = $this->siteSettings->getAllAsMap();
-		$errors = [];
+		$paging     = $this->paginationParams(10);
+		$pagination = $this->siteSettings->paginate($paging['per_page'], $paging['page'], [], 'id ASC');
 
-		if (strtoupper($this->input->method()) === 'POST') {
-			$fields = [
-				'hero_eyebrow',
-				'hero_title',
-				'hero_description',
-				'hero_cities_caption',
-				'opening_hours',
-				'opening_hours_note',
-				'menu_section_eyebrow',
-				'menu_section_title',
-				'menu_section_description',
-				'menu_book_url',
-				'reservation_section_eyebrow',
-				'reservation_section_title',
-				'reservation_section_description',
-				'footer_tagline',
-				'instagram_url',
-				'tiktok_url',
-				'career_label',
-				'career_url',
-			];
+		foreach ($pagination['data'] as $row) {
+			$meta = $this->siteSettings->getMetaForKey((string) $row->setting_key);
+			$row->section = $meta['section'];
+			$row->label   = $meta['label'];
+		}
 
-			foreach ($fields as $field) {
-				$posted = $this->input->post($field);
-				$values[$field] = is_string($posted) ? trim($posted) : '';
+		$this->renderLayout('settings/index', [
+			'title'       => 'Hero & Pengaturan',
+			'active_menu' => 'settings',
+			'pagination'  => $pagination,
+		]);
+	}
+
+	public function create(): void
+	{
+		if (strtoupper($this->input->method()) !== 'POST') {
+			redirect('settings', 'location', 303);
+			return;
+		}
+
+		$values = [
+			'setting_key'   => trim((string) $this->input->post('setting_key')),
+			'setting_value' => trim((string) $this->input->post('setting_value')),
+		];
+
+		try {
+			$validated = $this->validate([
+				'setting_key'   => ['label' => 'Key Pengaturan', 'rules' => 'trim|required|alpha_dash|max_length[100]'],
+				'setting_value' => ['label' => 'Nilai Pengaturan', 'rules' => 'trim|max_length[2000]'],
+			], $values);
+
+			if ($this->siteSettings->keyExists($validated['setting_key'])) {
+				throw new ValidationException(['setting_key' => 'Key pengaturan "' . $validated['setting_key'] . '" sudah terdaftar.']);
 			}
 
-			try {
-				$this->validate([
-					'hero_eyebrow'        => ['label' => 'Hero Eyebrow', 'rules' => 'trim|required|max_length[150]'],
-					'hero_title'          => ['label' => 'Hero Title', 'rules' => 'trim|required|max_length[250]'],
-					'hero_description'    => ['label' => 'Hero Description', 'rules' => 'trim|required|max_length[500]'],
-					'hero_cities_caption' => ['label' => 'Caption Kota', 'rules' => 'trim|max_length[150]'],
-					'opening_hours'       => ['label' => 'Jam Buka', 'rules' => 'trim|required|max_length[100]'],
-					'opening_hours_note'  => ['label' => 'Catatan Jam Buka', 'rules' => 'trim|max_length[150]'],
-					'menu_section_title'  => ['label' => 'Judul Section Menu', 'rules' => 'trim|required|max_length[150]'],
-					'reservation_section_title' => ['label' => 'Judul Section Reservasi', 'rules' => 'trim|required|max_length[150]'],
-					'footer_tagline'      => ['label' => 'Footer Tagline', 'rules' => 'trim|max_length[250]'],
-					'menu_book_url'       => ['label' => 'URL Buku Menu', 'rules' => 'trim|max_length[255]'],
-					'instagram_url'       => ['label' => 'URL Instagram', 'rules' => 'trim|max_length[255]'],
-					'tiktok_url'          => ['label' => 'URL TikTok', 'rules' => 'trim|max_length[255]'],
-					'career_label'        => ['label' => 'Label Karier', 'rules' => 'trim|max_length[150]'],
-					'career_url'          => ['label' => 'URL Karier', 'rules' => 'trim|max_length[255]'],
-				], $values);
+			$settingValue = $validated['setting_value'];
+			if ($validated['setting_key'] === 'hero_image') {
+				$uploader     = new MediaUploadService();
+				$uploadResult = $uploader->upload('hero_image_file', 'hero', [
+					'image/jpeg' => 'jpg',
+					'image/png'  => 'png',
+					'image/webp' => 'webp',
+				], 4 * 1024 * 1024);
 
-				$uploader = new MediaUploadService();
+				if (!$uploadResult['ok']) {
+					throw new ValidationException(['hero_image_file' => (string) $uploadResult['error']]);
+				}
+				if ($uploadResult['path'] !== null) {
+					$settingValue = $uploadResult['path'];
+				}
+			}
+
+			$this->siteSettings->create([
+				'setting_key'   => $validated['setting_key'],
+				'setting_value' => $settingValue,
+			]);
+
+			$this->session->set_flashdata('success', 'Pengaturan baru berhasil ditambahkan.');
+		} catch (ValidationException $e) {
+			$this->flashValidationErrors($e);
+		}
+
+		redirect('settings', 'location', 303);
+	}
+
+	public function edit($id = null): void
+	{
+		if (strtoupper($this->input->method()) !== 'POST') {
+			redirect('settings', 'location', 303);
+			return;
+		}
+
+		$setting = $this->findSetting($id);
+		$values  = [
+			'setting_value' => trim((string) $this->input->post('setting_value')),
+		];
+
+		try {
+			$validated = $this->validate([
+				'setting_value' => ['label' => 'Nilai Pengaturan', 'rules' => 'trim|max_length[2000]'],
+			], $values);
+
+			$newValue = $validated['setting_value'];
+
+			if ((string) $setting->setting_key === 'hero_image') {
+				$uploader     = new MediaUploadService();
 				$uploadResult = $uploader->upload('hero_image_file', 'hero', [
 					'image/jpeg' => 'jpg',
 					'image/png'  => 'png',
@@ -77,28 +117,55 @@ class Settings extends Public_Controller
 				}
 
 				if ($this->input->post('remove_hero_image') === '1' && $uploadResult['path'] === null) {
-					$uploader->deleteLocal($values['hero_image'] ?? '');
-					$values['hero_image'] = '';
+					$uploader->deleteLocal($setting->setting_value ?? '');
+					$newValue = '';
 				} elseif ($uploadResult['path'] !== null) {
-					$uploader->deleteLocal($values['hero_image'] ?? '');
-					$values['hero_image'] = $uploadResult['path'];
+					$uploader->deleteLocal($setting->setting_value ?? '');
+					$newValue = $uploadResult['path'];
 				}
-
-				$this->siteSettings->upsertMany($values);
-				$this->session->set_flashdata('success', 'Pengaturan landing page berhasil disimpan.');
-				redirect('settings', 'location', 303);
-				return;
-			} catch (ValidationException $e) {
-				$this->output->set_status_header(422);
-				$errors = $e->getErrors();
 			}
+
+			$this->siteSettings->update((int) $setting->id, [
+				'setting_value' => $newValue,
+			]);
+
+			$this->session->set_flashdata('success', 'Pengaturan "' . $setting->setting_key . '" berhasil diperbarui.');
+		} catch (ValidationException $e) {
+			$this->flashValidationErrors($e);
 		}
 
-		$this->renderLayout('settings/index', [
-			'title'       => 'Hero & Pengaturan',
-			'active_menu' => 'settings',
-			'values'      => $values,
-			'errors'      => $errors,
-		]);
+		redirect('settings', 'location', 303);
+	}
+
+	public function delete($id = null): void
+	{
+		if (strtoupper($this->input->method()) !== 'POST') {
+			show_error('Metode request tidak diizinkan.', 405);
+		}
+
+		$setting = $this->findSetting($id);
+		if ((string) $setting->setting_key === 'hero_image') {
+			$uploader = new MediaUploadService();
+			$uploader->deleteLocal($setting->setting_value ?? '');
+		}
+
+		$this->siteSettings->delete((int) $setting->id);
+		$this->session->set_flashdata('success', 'Pengaturan "' . $setting->setting_key . '" berhasil dihapus.');
+		redirect('settings', 'location', 303);
+	}
+
+	protected function findSetting($id): object
+	{
+		$id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+		if ($id === false) {
+			show_404();
+		}
+
+		$setting = $this->siteSettings->find($id);
+		if (!$setting) {
+			show_404();
+		}
+
+		return $setting;
 	}
 }

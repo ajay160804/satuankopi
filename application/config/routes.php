@@ -61,6 +61,5 @@ $route['menu-categories'] = 'menu_categories/index';
 $route['menu-categories/create'] = 'menu_categories/create';
 $route['menu-categories/edit/(:num)'] = 'menu_categories/edit/$1';
 $route['menu-categories/delete/(:num)'] = 'menu_categories/delete/$1';
-$route['api-docs'] = 'api_docs/index';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;

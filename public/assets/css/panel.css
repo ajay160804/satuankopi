@@ -20,6 +20,7 @@
 	--icon-watermark: #d5dce6;
 	--hover-bg: #f1f4f9;
 	--shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+	--loader-bg: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -34,6 +35,7 @@
 	--icon-watermark: rgba(255, 255, 255, 0.13);
 	--hover-bg: rgba(255, 255, 255, 0.06);
 	--shadow-card: 0 1px 4px rgba(0, 0, 0, 0.28);
+	--loader-bg: #181113;
 }
 
 * {
@@ -874,4 +876,202 @@ body {
 	border-color: var(--satkop-maroon);
 	color: #ffffff;
 }
+
+/* Modals, Detail Grid & Confirmation Stacking */
+.modal-content {
+	background-color: var(--card-bg);
+	color: var(--text-main);
+	border: 1px solid var(--border-color);
+	border-radius: 8px;
+}
+
+.modal-header {
+	border-bottom-color: var(--border-color);
+	padding: 0.95rem 1.25rem;
+}
+
+.modal-footer {
+	border-top-color: var(--border-color);
+	padding: 0.85rem 1.25rem;
+}
+
+[data-theme="dark"] .btn-close {
+	filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.detail-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 0.85rem 1.25rem;
+}
+
+.detail-item-full {
+	grid-column: 1 / -1;
+}
+
+.detail-label {
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+	margin-bottom: 0.2rem;
+}
+
+.detail-value {
+	font-size: 0.86rem;
+	color: var(--text-main);
+	word-break: break-word;
+}
+
+#satkopConfirmModal {
+	z-index: 1080;
+}
+
+.modal-backdrop.confirm-backdrop {
+	z-index: 1075;
+}
+
+.confirm-icon-circle {
+	width: 54px;
+	height: 54px;
+	border-radius: 50%;
+	background-color: var(--satkop-maroon-soft);
+	color: var(--satkop-maroon);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.7rem;
+}
+
+.confirm-icon-circle.is-danger {
+	background-color: rgba(220, 53, 69, 0.14);
+	color: #dc3545;
+}
+
+[data-theme="dark"] .confirm-icon-circle {
+	background-color: rgba(244, 230, 216, 0.12);
+	color: var(--satkop-cream);
+}
+
+[data-theme="dark"] .confirm-icon-circle.is-danger {
+	background-color: rgba(220, 53, 69, 0.2);
+	color: #f87171;
+}
+
+/* Fullscreen Page Transition Loader */
+.satkop-page-loader {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	background-color: var(--loader-bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.satkop-page-loader.is-visible {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.satkop-loader-content {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	transform: translateY(4px) scale(0.98);
+	transition: transform 0.24s ease;
+}
+
+.satkop-page-loader.is-visible .satkop-loader-content {
+	transform: translateY(0) scale(1);
+}
+
+.satkop-loader-brand {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+}
+
+.satkop-loader-logo {
+	width: 42px;
+	height: 42px;
+	border-radius: 10px;
+	object-fit: cover;
+	box-shadow: 0 4px 14px rgba(120, 20, 20, 0.22);
+}
+
+.satkop-loader-text {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.1;
+}
+
+.satkop-loader-title {
+	font-size: 1.12rem;
+	font-weight: 700;
+	color: var(--text-main);
+	letter-spacing: -0.01em;
+}
+
+.satkop-loader-subtitle {
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.28em;
+	color: var(--satkop-maroon);
+	margin-top: 3px;
+}
+
+[data-theme="dark"] .satkop-loader-subtitle {
+	color: var(--satkop-cream);
+}
+
+.satkop-loader-track {
+	width: 148px;
+	height: 2.5px;
+	border-radius: 999px;
+	background-color: var(--border-color);
+	overflow: hidden;
+	margin-top: 14px;
+}
+
+.satkop-loader-bar {
+	display: block;
+	width: 48%;
+	height: 100%;
+	border-radius: 999px;
+	background-color: var(--satkop-maroon);
+	animation: satkopLoaderSlide 1s ease-in-out infinite;
+}
+
+[data-theme="dark"] .satkop-loader-bar {
+	background-color: var(--satkop-cream);
+}
+
+@keyframes satkopLoaderSlide {
+	0% {
+		transform: translateX(-110%);
+	}
+	100% {
+		transform: translateX(240%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.satkop-page-loader,
+	.satkop-loader-content {
+		transition: none;
+	}
+	.satkop-loader-bar {
+		width: 100%;
+		animation: none;
+	}
+}
+
+
 

@@ -17,24 +17,25 @@ class Menu_categories extends Public_Controller
 
 	public function index(): void
 	{
-		$categories = $this->menuCategories->getOrderedWithCount(false);
+		$paging     = $this->paginationParams(10);
+		$pagination = $this->menuCategories->paginateWithCount($paging['per_page'], $paging['page']);
 
 		$this->renderLayout('menu_categories/index', [
 			'title'       => 'Kategori Menu',
 			'active_menu' => 'menu_categories',
-			'categories'  => $categories,
+			'pagination'  => $pagination,
 		]);
 	}
 
 	public function create(): void
 	{
-		$this->form(null);
+		$this->saveCategory(null);
 	}
 
 	public function edit($id = null): void
 	{
 		$category = $this->findCategory($id);
-		$this->form($category);
+		$this->saveCategory($category);
 	}
 
 	public function delete($id = null): void
@@ -43,87 +44,69 @@ class Menu_categories extends Public_Controller
 			show_error('Metode request tidak diizinkan.', 405);
 		}
 
-		$category = $this->findCategory($id);
+		$category   = $this->findCategory($id);
 		$itemsCount = $this->menuItems->count(['category_id' => (int) $category->id]);
 		if ($itemsCount > 0) {
-			$this->session->set_flashdata('error', 'Kategori tidak dapat dihapus karena masih memiliki ' . $itemsCount . ' item menu.');
+			$this->session->set_flashdata('error', 'Kategori "' . $category->name . '" tidak dapat dihapus karena masih memiliki ' . $itemsCount . ' item menu.');
 			redirect('menu-categories', 'location', 303);
 			return;
 		}
 
 		$this->menuCategories->delete((int) $category->id);
-		$this->session->set_flashdata('success', 'Kategori menu berhasil dihapus.');
+		$this->session->set_flashdata('success', 'Kategori menu "' . $category->name . '" berhasil dihapus.');
 		redirect('menu-categories', 'location', 303);
 	}
 
-	protected function form(?object $category): void
+	protected function saveCategory(?object $category): void
 	{
-		$values = [
-			'name'       => $category ? (string) $category->name : '',
-			'slug'       => $category ? (string) $category->slug : '',
-			'icon'       => $category ? (string) ($category->icon ?? 'coffee') : 'coffee',
-			'sort_order' => $category ? (string) ($category->sort_order ?? '1') : '1',
-			'is_active'  => $category ? ((int) $category->is_active === 1 ? '1' : '0') : '1',
-		];
-		$errors = [];
-
-		if (strtoupper($this->input->method()) === 'POST') {
-			$values['name']       = trim((string) $this->input->post('name'));
-			$values['slug']       = trim((string) $this->input->post('slug'));
-			$values['icon']       = trim((string) $this->input->post('icon'));
-			$values['sort_order'] = trim((string) $this->input->post('sort_order'));
-			$values['is_active']  = $this->input->post('is_active') === '1' ? '1' : '0';
-
-			if ($values['slug'] === '' && $values['name'] !== '') {
-				$values['slug'] = $this->slugify($values['name']);
-			} else {
-				$values['slug'] = $this->slugify($values['slug']);
-			}
-
-			try {
-				$validated = $this->validate([
-					'name'       => ['label' => 'Nama Kategori', 'rules' => 'trim|required|max_length[100]'],
-					'slug'       => ['label' => 'Slug', 'rules' => 'trim|required|max_length[120]'],
-					'icon'       => ['label' => 'Ikon', 'rules' => 'trim|required|max_length[50]'],
-					'sort_order' => ['label' => 'Urutan', 'rules' => 'trim|required|integer'],
-				], $values);
-
-				$excludeId = $category ? (int) $category->id : null;
-				if ($this->menuCategories->slugExists($validated['slug'], $excludeId)) {
-					throw new ValidationException(['slug' => 'Slug kategori sudah digunakan. Gunakan nama/slug lain.']);
-				}
-
-				$payload = [
-					'name'       => $validated['name'],
-					'slug'       => $validated['slug'],
-					'icon'       => $validated['icon'],
-					'sort_order' => (int) $validated['sort_order'],
-					'is_active'  => (int) $values['is_active'],
-				];
-
-				if ($category !== null) {
-					$this->menuCategories->update((int) $category->id, $payload);
-				} else {
-					$this->menuCategories->create($payload);
-				}
-
-				$this->session->set_flashdata('success', 'Kategori menu berhasil disimpan.');
-				redirect('menu-categories', 'location', 303);
-				return;
-			} catch (ValidationException $e) {
-				$this->output->set_status_header(422);
-				$errors = $e->getErrors();
-			}
+		if (strtoupper($this->input->method()) !== 'POST') {
+			redirect('menu-categories', 'location', 303);
+			return;
 		}
 
-		$this->renderLayout('menu_categories/form', [
-			'title'       => $category ? 'Edit Kategori Menu' : 'Tambah Kategori Menu',
-			'active_menu' => 'menu_categories',
-			'action'      => $category ? 'menu-categories/edit/' . $category->id : 'menu-categories/create',
-			'category'    => $category,
-			'values'      => $values,
-			'errors'      => $errors,
-		]);
+		$name      = trim((string) $this->input->post('name'));
+		$slugInput = trim((string) $this->input->post('slug'));
+		$values    = [
+			'name'       => $name,
+			'slug'       => $this->slugify($slugInput !== '' ? $slugInput : $name),
+			'icon'       => trim((string) $this->input->post('icon')),
+			'sort_order' => trim((string) $this->input->post('sort_order')),
+		];
+		$isActive = $this->input->post('is_active') === '1' ? 1 : 0;
+
+		try {
+			$validated = $this->validate([
+				'name'       => ['label' => 'Nama Kategori', 'rules' => 'trim|required|max_length[100]'],
+				'slug'       => ['label' => 'Slug', 'rules' => 'trim|required|max_length[120]'],
+				'icon'       => ['label' => 'Ikon', 'rules' => 'trim|required|max_length[50]'],
+				'sort_order' => ['label' => 'Urutan', 'rules' => 'trim|required|integer'],
+			], $values);
+
+			$excludeId = $category ? (int) $category->id : null;
+			if ($this->menuCategories->slugExists($validated['slug'], $excludeId)) {
+				throw new ValidationException(['slug' => 'Slug "' . $validated['slug'] . '" sudah digunakan. Gunakan nama atau slug lain.']);
+			}
+
+			$payload = [
+				'name'       => $validated['name'],
+				'slug'       => $validated['slug'],
+				'icon'       => $validated['icon'],
+				'sort_order' => (int) $validated['sort_order'],
+				'is_active'  => $isActive,
+			];
+
+			if ($category !== null) {
+				$this->menuCategories->update((int) $category->id, $payload);
+				$this->session->set_flashdata('success', 'Kategori "' . $validated['name'] . '" berhasil diperbarui.');
+			} else {
+				$this->menuCategories->create($payload);
+				$this->session->set_flashdata('success', 'Kategori "' . $validated['name'] . '" berhasil ditambahkan.');
+			}
+		} catch (ValidationException $e) {
+			$this->flashValidationErrors($e);
+		}
+
+		redirect('menu-categories', 'location', 303);
 	}
 
 	protected function findCategory($id): object

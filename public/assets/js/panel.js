@@ -250,4 +250,163 @@
 
 	applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 	initCharts();
+
+	/* Global Yes/Tidak Confirmation Popup for <form data-confirm="..."> */
+	var confirmModalEl = document.getElementById('satkopConfirmModal');
+	if (confirmModalEl && typeof bootstrap !== 'undefined') {
+		var confirmModal = new bootstrap.Modal(confirmModalEl);
+		var confirmTitleEl = document.getElementById('satkopConfirmTitle');
+		var confirmMsgEl = document.getElementById('satkopConfirmMessage');
+		var confirmYesBtn = document.getElementById('satkopConfirmYesBtn');
+		var confirmNoBtn = document.getElementById('satkopConfirmNoBtn');
+		var confirmIconWrap = document.getElementById('satkopConfirmIconWrap');
+		var confirmIcon = document.getElementById('satkopConfirmIcon');
+		var pendingForm = null;
+
+		document.addEventListener('submit', function (event) {
+			var form = event.target;
+			if (!(form instanceof HTMLFormElement)) {
+				return;
+			}
+
+			var message = form.getAttribute('data-confirm');
+			if (!message) {
+				return;
+			}
+
+			if (form.dataset.confirmed === '1') {
+				delete form.dataset.confirmed;
+				return;
+			}
+
+			event.preventDefault();
+			event.stopPropagation();
+
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				return;
+			}
+
+			pendingForm = form;
+			var title = form.getAttribute('data-confirm-title') || 'Konfirmasi';
+			var yesLabel = form.getAttribute('data-confirm-yes') || 'Ya, Setuju';
+			var noLabel = form.getAttribute('data-confirm-no') || 'Tidak';
+			var variant = form.getAttribute('data-confirm-variant') || 'primary';
+
+			confirmTitleEl.textContent = title;
+			confirmMsgEl.textContent = message;
+			confirmYesBtn.textContent = yesLabel;
+			confirmNoBtn.textContent = noLabel;
+
+			if (variant === 'danger') {
+				confirmYesBtn.className = 'btn btn-danger px-4';
+				confirmIconWrap.className = 'confirm-icon-circle is-danger mx-auto mb-3';
+				confirmIcon.className = 'ti ti-alert-triangle';
+			} else {
+				confirmYesBtn.className = 'btn btn-satkop px-4';
+				confirmIconWrap.className = 'confirm-icon-circle mx-auto mb-3';
+				confirmIcon.className = 'ti ti-help-circle';
+			}
+
+			confirmModal.show();
+
+			// Elevate the backdrop created for the confirm modal above any underlying modal
+			var backdrops = document.querySelectorAll('.modal-backdrop');
+			if (backdrops.length > 0) {
+				backdrops[backdrops.length - 1].classList.add('confirm-backdrop');
+			}
+		}, true);
+
+		confirmYesBtn.addEventListener('click', function () {
+			if (!pendingForm) {
+				return;
+			}
+			var formToSubmit = pendingForm;
+			pendingForm = null;
+			formToSubmit.dataset.confirmed = '1';
+			confirmModal.hide();
+
+			if (typeof formToSubmit.requestSubmit === 'function') {
+				formToSubmit.requestSubmit();
+			} else {
+				formToSubmit.submit();
+			}
+		});
+
+		confirmModalEl.addEventListener('hidden.bs.modal', function () {
+			pendingForm = null;
+			if (document.querySelector('.modal.show')) {
+				document.body.classList.add('modal-open');
+			}
+		});
+	}
+
+	/* Page Transition Loader (Satuan Kopi Culture) */
+	function initPageLoader() {
+		var loader = document.getElementById('satkopPageLoader');
+		if (!loader) {
+			return;
+		}
+
+		var NAV_KEY = 'satkop_nav_transition';
+		var isFromMenu = false;
+		try {
+			isFromMenu = sessionStorage.getItem(NAV_KEY) === '1';
+			sessionStorage.removeItem(NAV_KEY);
+		} catch (e) {}
+
+		function hideLoader() {
+			loader.classList.remove('is-visible');
+		}
+
+		var revealDelay = isFromMenu ? 240 : 140;
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', function () {
+				setTimeout(hideLoader, revealDelay);
+			});
+		} else {
+			setTimeout(hideLoader, revealDelay);
+		}
+
+		setTimeout(hideLoader, 2000);
+		window.addEventListener('pageshow', hideLoader);
+
+		document.addEventListener('click', function (event) {
+			if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+				return;
+			}
+
+			var link = event.target.closest('a.sidebar-link, a.sidebar-brand, .breadcrumb-custom a, .z-pagination a, .z-card-footer a.z-page-btn');
+			if (!link) {
+				return;
+			}
+
+			var rawHref = link.getAttribute('href') || '';
+			if (rawHref === '' || rawHref.charAt(0) === '#' || rawHref.indexOf('javascript:') === 0) {
+				return;
+			}
+
+			if (link.target === '_blank' || link.hasAttribute('download')) {
+				return;
+			}
+
+			if (link.origin !== window.location.origin || link.href === window.location.href) {
+				return;
+			}
+
+			event.preventDefault();
+			body.classList.remove('sidebar-mobile-open');
+
+			try {
+				sessionStorage.setItem(NAV_KEY, '1');
+			} catch (e) {}
+
+			loader.classList.add('is-visible');
+			setTimeout(function () {
+				window.location.href = link.href;
+			}, 150);
+		});
+	}
+
+	initPageLoader();
 })();

@@ -29,6 +29,21 @@
 	<link href="<?= e(asset('css/panel.css')) ?>" rel="stylesheet">
 </head>
 <body>
+	<div class="satkop-page-loader is-visible" id="satkopPageLoader" role="status" aria-live="polite" aria-label="Memuat halaman">
+		<div class="satkop-loader-content">
+			<div class="satkop-loader-brand">
+				<img class="satkop-loader-logo" src="<?= e(asset('images/logo-satkop.png')) ?>" alt="Satuan Kopi Culture">
+				<div class="satkop-loader-text">
+					<span class="satkop-loader-title">Satuan Kopi</span>
+					<span class="satkop-loader-subtitle">CULTURE</span>
+				</div>
+			</div>
+			<div class="satkop-loader-track" aria-hidden="true">
+				<span class="satkop-loader-bar"></span>
+			</div>
+		</div>
+	</div>
+
 	<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 	<aside class="app-sidebar" aria-label="Sidebar Navigation">
@@ -52,7 +67,7 @@
 			</ul>
 
 			<div class="sidebar-section-label">Landing Content</div>
-			<ul class="sidebar-menu mb-3">
+			<ul class="sidebar-menu">
 				<li>
 					<a class="sidebar-link <?= ($active_menu ?? '') === 'settings' ? 'active' : '' ?>" href="<?= e(site_url('settings')) ?>">
 						<i class="ti ti-adjustments-horizontal"></i>
@@ -81,16 +96,6 @@
 					<a class="sidebar-link <?= ($active_menu ?? '') === 'outlets' ? 'active' : '' ?>" href="<?= e(site_url('outlets')) ?>">
 						<i class="ti ti-map-pin"></i>
 						<span>Outlet &amp; Reservasi</span>
-					</a>
-				</li>
-			</ul>
-
-			<div class="sidebar-section-label">Developer</div>
-			<ul class="sidebar-menu">
-				<li>
-					<a class="sidebar-link <?= ($active_menu ?? '') === 'api_docs' ? 'active' : '' ?>" href="<?= e(site_url('api-docs')) ?>">
-						<i class="ti ti-api"></i>
-						<span>Dokumentasi API</span>
 					</a>
 				</li>
 			</ul>
@@ -152,6 +157,27 @@
 			<span>2026 &copy; Satuan Kopi Culture</span>
 			<span>Satkop Panel</span>
 		</footer>
+	</div>
+
+	<!-- Global Yes/Tidak Confirmation Modal -->
+	<div class="modal fade" id="satkopConfirmModal" tabindex="-1" aria-labelledby="satkopConfirmTitle" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered" style="max-width: 410px;">
+			<div class="modal-content">
+				<div class="modal-body text-center p-4">
+					<div class="confirm-icon-circle mx-auto mb-3" id="satkopConfirmIconWrap">
+						<i class="ti ti-help-circle" id="satkopConfirmIcon"></i>
+					</div>
+					<h5 class="modal-title fw-bold mb-2" id="satkopConfirmTitle">Konfirmasi</h5>
+					<p class="text-muted mb-4" id="satkopConfirmMessage" style="font-size: 0.875rem;">
+						Apakah Anda setuju untuk melanjutkan tindakan ini?
+					</p>
+					<div class="d-flex justify-content-center gap-2">
+						<button type="button" class="btn btn-satkop-subtle px-4" id="satkopConfirmNoBtn" data-bs-dismiss="modal">Tidak</button>
+						<button type="button" class="btn btn-satkop px-4" id="satkopConfirmYesBtn">Ya, Setuju</button>
+					</div>
+				</div>
+			</div>
+		</div>
 	</div>
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

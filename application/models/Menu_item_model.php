@@ -57,4 +57,50 @@ class Menu_item_model extends MY_Model
 
 		return $this->db->get()->result();
 	}
+
+	/**
+	 * Paginate menu items joined with category metadata.
+	 *
+	 * @param int                  $perPage
+	 * @param int                  $page
+	 * @param array<string, mixed> $filters
+	 * @return array{data: array<int, object>, total: int, per_page: int, current_page: int, last_page: int}
+	 */
+	public function paginateWithCategory(int $perPage = 10, int $page = 1, array $filters = []): array
+	{
+		$perPage = $this->clampPerPage($perPage);
+
+		$applyFilters = function () use ($filters): void {
+			$this->db->from('menu_items');
+			$this->db->join('menu_categories', 'menu_categories.id = menu_items.category_id', 'left');
+
+			if (!empty($filters['category'])) {
+				$catFilter = (string) $filters['category'];
+				if (ctype_digit($catFilter)) {
+					$this->db->where('menu_items.category_id', (int) $catFilter);
+				} else {
+					$this->db->where('menu_categories.slug', $catFilter);
+				}
+			}
+		};
+
+		$applyFilters();
+		$total    = (int) $this->db->count_all_results();
+		$lastPage = max(1, (int) ceil($total / $perPage));
+		$page     = min(max(1, $page), $lastPage);
+		$offset   = ($page - 1) * $perPage;
+
+		$this->db->select('menu_items.*, menu_categories.name AS category_name, menu_categories.slug AS category_slug');
+		$applyFilters();
+		$this->db->order_by('menu_categories.sort_order ASC, menu_items.sort_order ASC, menu_items.id ASC');
+		$this->db->limit($perPage, $offset);
+
+		return [
+			'data'         => $this->db->get()->result(),
+			'total'        => $total,
+			'per_page'     => $perPage,
+			'current_page' => $page,
+			'last_page'    => $lastPage,
+		];
+	}
 }
