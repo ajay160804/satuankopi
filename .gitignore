@@ -1,0 +1,48 @@
+.DS_Store
+Thumbs.db
+
+# Environment & Dependencies
+.env
+/vendor/
+
+# Cache & Sessions
+application/cache/*
+!application/cache/index.html
+!application/cache/.htaccess
+!application/cache/sessions/
+application/cache/sessions/*
+!application/cache/sessions/index.html
+!application/cache/sessions/.htaccess
+
+# Logs
+application/logs/*
+!application/logs/index.html
+!application/logs/.htaccess
+
+# Storage & Public Uploads
+storage/private/*
+!storage/private/index.html
+!storage/private/.htaccess
+public/uploads/*
+!public/uploads/index.html
+!public/uploads/.htaccess
+
+# Keep .htaccess inside application folders
+!application/*/.htaccess
+
+# IDE & Editor Files
+/nbproject/
+.idea/
+.vscode/
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Testing
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+.php-cs-fixer.php
+

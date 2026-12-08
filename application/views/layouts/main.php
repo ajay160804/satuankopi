@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-bs-theme="light">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title><?= e($title ?? 'Dashboard') ?> | Satuan Kopi Culture</title>
+
+	<link rel="icon" type="image/png" href="<?= e(base_url('favicon.png')) ?>">
+	<link rel="shortcut icon" type="image/png" href="<?= e(base_url('favicon.png')) ?>">
+	<link rel="apple-touch-icon" href="<?= e(base_url('favicon.png')) ?>">
+
+	<script>
+		(function () {
+			try {
+				var savedTheme = localStorage.getItem('satkop_theme');
+				if (savedTheme === 'dark' || savedTheme === 'light') {
+					document.documentElement.setAttribute('data-theme', savedTheme);
+					document.documentElement.setAttribute('data-bs-theme', savedTheme);
+				}
+			} catch (e) {}
+		})();
+	</script>
+
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" rel="stylesheet">
+	<link href="<?= e(asset('css/panel.css')) ?>" rel="stylesheet">
+</head>
+<body>
+	<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+	<aside class="app-sidebar" aria-label="Sidebar Navigation">
+		<a class="sidebar-brand" href="<?= e(base_url()) ?>">
+			<img class="sidebar-brand-logo" src="<?= e(asset('images/logo-satkop.png')) ?>" alt="Satuan Kopi Culture Logo">
+			<span class="sidebar-brand-text">
+				<span class="brand-title">SATUAN KOPI</span>
+				<span class="brand-subtitle">CULTURE</span>
+			</span>
+		</a>
+
+		<nav class="sidebar-nav-wrap">
+			<div class="sidebar-section-label">Navigation</div>
+			<ul class="sidebar-menu mb-3">
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? 'dashboard') === 'dashboard' ? 'active' : '' ?>" href="<?= e(base_url()) ?>">
+						<i class="ti ti-home"></i>
+						<span>Dashboard</span>
+					</a>
+				</li>
+			</ul>
+
+			<div class="sidebar-section-label">Landing Content</div>
+			<ul class="sidebar-menu mb-3">
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? '') === 'settings' ? 'active' : '' ?>" href="<?= e(site_url('settings')) ?>">
+						<i class="ti ti-adjustments-horizontal"></i>
+						<span>Hero &amp; Pengaturan</span>
+					</a>
+				</li>
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? '') === 'slides' ? 'active' : '' ?>" href="<?= e(site_url('slides')) ?>">
+						<i class="ti ti-slideshow"></i>
+						<span>Banner / Slide</span>
+					</a>
+				</li>
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? '') === 'menu_categories' ? 'active' : '' ?>" href="<?= e(site_url('menu-categories')) ?>">
+						<i class="ti ti-category"></i>
+						<span>Kategori Menu</span>
+					</a>
+				</li>
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? '') === 'menus' ? 'active' : '' ?>" href="<?= e(site_url('menus')) ?>">
+						<i class="ti ti-cup"></i>
+						<span>Daftar Menu</span>
+					</a>
+				</li>
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? '') === 'outlets' ? 'active' : '' ?>" href="<?= e(site_url('outlets')) ?>">
+						<i class="ti ti-map-pin"></i>
+						<span>Outlet &amp; Reservasi</span>
+					</a>
+				</li>
+			</ul>
+
+			<div class="sidebar-section-label">Developer</div>
+			<ul class="sidebar-menu">
+				<li>
+					<a class="sidebar-link <?= ($active_menu ?? '') === 'api_docs' ? 'active' : '' ?>" href="<?= e(site_url('api-docs')) ?>">
+						<i class="ti ti-api"></i>
+						<span>Dokumentasi API</span>
+					</a>
+				</li>
+			</ul>
+		</nav>
+	</aside>
+
+	<div class="app-main">
+		<header class="app-topbar">
+			<div class="topbar-left">
+				<button type="button" class="topbar-icon-btn" id="btnSidebarToggle" aria-label="Toggle Sidebar">
+					<i class="ti ti-menu-2"></i>
+				</button>
+			</div>
+
+			<div class="topbar-right">
+				<div class="dropdown">
+					<button type="button" class="topbar-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+						<i class="ti ti-bell"></i>
+					</button>
+					<div class="dropdown-menu dropdown-menu-end p-0" style="width: 260px;">
+						<div class="px-3 py-2 border-bottom fw-semibold" style="font-size: 0.8rem;">Notifikasi</div>
+						<div class="p-4 text-center text-muted" style="font-size: 0.8rem;">
+							<i class="ti ti-bell-off d-block fs-4 mb-1 opacity-50"></i>
+							Belum ada notifikasi
+						</div>
+					</div>
+				</div>
+
+				<button type="button" class="topbar-icon-btn" id="btnFullscreen" aria-label="Toggle Fullscreen">
+					<i class="ti ti-maximize" id="fullscreenIcon"></i>
+				</button>
+
+				<button type="button" class="topbar-icon-btn" id="btnThemeToggle" aria-label="Toggle Theme">
+					<i class="ti ti-moon" id="themeToggleIcon"></i>
+				</button>
+
+				<div class="dropdown ms-1">
+					<button type="button" class="topbar-user-btn" data-bs-toggle="dropdown" aria-expanded="false">
+						<span class="topbar-avatar">SK</span>
+						<span class="topbar-username d-none d-sm-inline">Admin</span>
+						<i class="ti ti-chevron-down text-muted" style="font-size: 14px;"></i>
+					</button>
+					<ul class="dropdown-menu dropdown-menu-end">
+						<li><h6 class="dropdown-header">Satuan Kopi Culture</h6></li>
+						<li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)"><i class="ti ti-user"></i><span>Profile</span></a></li>
+						<li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)"><i class="ti ti-settings"></i><span>Settings</span></a></li>
+						<li><hr class="dropdown-divider"></li>
+						<li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="javascript:void(0)"><i class="ti ti-logout"></i><span>Logout</span></a></li>
+					</ul>
+				</div>
+			</div>
+		</header>
+
+		<main class="app-content">
+			<?= $content ?? '' ?>
+		</main>
+
+		<footer class="app-footer">
+			<span>2026 &copy; Satuan Kopi Culture</span>
+			<span>Satkop Panel</span>
+		</footer>
+	</div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+	<script src="<?= e(asset('js/panel.js')) ?>"></script>
+</body>
+</html>

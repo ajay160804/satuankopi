@@ -1,0 +1,60 @@
+<?php
+
+defined('BASEPATH') or exit('No direct script access allowed');
+
+#[\AllowDynamicProperties]
+class Menu_item_model extends MY_Model
+{
+	protected string $table = 'menu_items';
+
+	protected array $fillable = [
+		'category_id',
+		'name',
+		'description',
+		'price',
+		'image_path',
+		'is_favorite',
+		'is_featured',
+		'is_active',
+		'sort_order',
+	];
+
+	/**
+	 * Fetch menu items joined with category metadata.
+	 *
+	 * @param array<string, mixed> $filters Supported keys: category, featured, favorite, only_active
+	 * @return array<int, object>
+	 */
+	public function getWithCategory(array $filters = []): array
+	{
+		$this->db->select('menu_items.*, menu_categories.name AS category_name, menu_categories.slug AS category_slug');
+		$this->db->from('menu_items');
+		$this->db->join('menu_categories', 'menu_categories.id = menu_items.category_id', 'left');
+
+		if (!empty($filters['only_active'])) {
+			$this->db->where('menu_items.is_active', 1);
+			$this->db->where('menu_categories.is_active', 1);
+		}
+
+		if (!empty($filters['category'])) {
+			$catFilter = (string) $filters['category'];
+			if (ctype_digit($catFilter)) {
+				$this->db->where('menu_items.category_id', (int) $catFilter);
+			} else {
+				$this->db->where('menu_categories.slug', $catFilter);
+			}
+		}
+
+		if (isset($filters['featured']) && $filters['featured'] !== '') {
+			$this->db->where('menu_items.is_featured', (int) $filters['featured'] ? 1 : 0);
+		}
+
+		if (isset($filters['favorite']) && $filters['favorite'] !== '') {
+			$this->db->where('menu_items.is_favorite', (int) $filters['favorite'] ? 1 : 0);
+		}
+
+		$this->db->order_by('menu_categories.sort_order ASC, menu_items.sort_order ASC, menu_items.id ASC');
+
+		return $this->db->get()->result();
+	}
+}
