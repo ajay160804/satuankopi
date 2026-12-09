@@ -96,7 +96,7 @@
 		});
 	}
 
-	/* Empty Zircos Chart Placeholders */
+	/* Dashboard Charts (Live Google Maps Monitoring or Empty Placeholder) */
 	function initCharts() {
 		if (typeof Chart === 'undefined') {
 			return;
@@ -104,12 +104,23 @@
 
 		const borderColor = getCssVar('--border-color', '#e9edf3');
 		const mutedColor = getCssVar('--text-muted', '#8b95a7');
+		const payload = window.SATKOP_DASHBOARD_CHARTS || null;
+		const hasRatingData = Boolean(payload && payload.hasRatingData);
+		charts.dailyHasData = hasRatingData;
 
 		const dailyEl = document.getElementById('chartDailySales');
 		if (dailyEl) {
 			charts.daily = new Chart(dailyEl.getContext('2d'), {
 				type: 'doughnut',
-				data: {
+				data: hasRatingData ? {
+					labels: ['5 Bintang', '4 Bintang', '3 Bintang', '2 Bintang', '1 Bintang'],
+					datasets: [{
+						data: payload.ratingDistribution,
+						backgroundColor: ['#781414', '#a33629', '#c28e5c', '#94a3b8', '#cbd5e1'],
+						borderWidth: 0,
+						hoverOffset: 4
+					}]
+				} : {
 					labels: ['Belum ada data'],
 					datasets: [{
 						data: [1],
@@ -121,10 +132,10 @@
 				options: {
 					responsive: true,
 					maintainAspectRatio: false,
-					cutout: '68%',
+					cutout: '66%',
 					plugins: {
 						legend: { display: false },
-						tooltip: { enabled: false }
+						tooltip: { enabled: hasRatingData }
 					}
 				}
 			});
@@ -132,33 +143,44 @@
 
 		const statsEl = document.getElementById('chartStatistics');
 		if (statsEl) {
+			const comp = payload && payload.outletComparison ? payload.outletComparison : null;
+			const hasComp = Boolean(comp && comp.reviews && comp.reviews.some(function (v) { return v > 0; }));
+
 			charts.stats = new Chart(statsEl.getContext('2d'), {
 				type: 'bar',
-				data: {
-					labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-					datasets: [
-						{
-							label: 'Series A',
-							data: [0, 0, 0, 0, 0, 0],
-							backgroundColor: 'rgba(120, 20, 20, 0.45)',
-							borderRadius: 3,
-							barPercentage: 0.45
-						},
-						{
-							label: 'Series B',
-							data: [0, 0, 0, 0, 0, 0],
-							backgroundColor: 'rgba(194, 142, 92, 0.55)',
-							borderRadius: 3,
-							barPercentage: 0.45
-						}
-					]
+				data: hasComp ? {
+					labels: comp.labels,
+					datasets: [{
+						label: 'Total Ulasan',
+						data: comp.reviews,
+						backgroundColor: ['#781414', '#a33629', '#c28e5c'],
+						borderRadius: 5,
+						barPercentage: 0.48
+					}]
+				} : {
+					labels: ['Subang', 'Bintaro', 'Purwakarta'],
+					datasets: [{
+						label: 'Total Ulasan',
+						data: [0, 0, 0],
+						backgroundColor: 'rgba(120, 20, 20, 0.45)',
+						borderRadius: 4,
+						barPercentage: 0.45
+					}]
 				},
 				options: {
 					responsive: true,
 					maintainAspectRatio: false,
 					plugins: {
 						legend: { display: false },
-						tooltip: { enabled: false }
+						tooltip: {
+							enabled: hasComp,
+							callbacks: {
+								afterLabel: function (ctx) {
+									if (!comp || !comp.ratings) { return ''; }
+									return 'Rating: ' + comp.ratings[ctx.dataIndex] + ' ★';
+								}
+							}
+						}
 					},
 					scales: {
 						x: {
@@ -167,11 +189,11 @@
 							ticks: { color: mutedColor, font: { size: 11 } }
 						},
 						y: {
-							min: 0,
-							max: 100,
+							beginAtZero: true,
+							suggestedMax: hasComp ? undefined : 100,
 							border: { display: false, dash: [4, 4] },
 							grid: { color: borderColor, tickLength: 0 },
-							ticks: { stepSize: 25, color: mutedColor, font: { size: 11 } }
+							ticks: { color: mutedColor, font: { size: 11 } }
 						}
 					}
 				}
@@ -180,34 +202,27 @@
 
 		const revenueEl = document.getElementById('chartTotalRevenue');
 		if (revenueEl) {
+			const aspect = payload && payload.aspectScores ? payload.aspectScores : null;
+			const hasAspect = Boolean(aspect && aspect.scores && aspect.scores.some(function (v) { return v > 0; }));
+
 			charts.revenue = new Chart(revenueEl.getContext('2d'), {
-				type: 'line',
+				type: 'bar',
 				data: {
-					labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-					datasets: [
-						{
-							label: 'Series A',
-							data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-							borderColor: 'rgba(120, 20, 20, 0.45)',
-							borderWidth: 2,
-							pointRadius: 0
-						},
-						{
-							label: 'Series B',
-							data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-							borderColor: 'rgba(194, 142, 92, 0.55)',
-							borderDash: [4, 4],
-							borderWidth: 2,
-							pointRadius: 0
-						}
-					]
+					labels: aspect ? aspect.labels : ['Makanan', 'Layanan', 'Suasana'],
+					datasets: [{
+						label: 'Skor Rata-rata (Maks 5)',
+						data: hasAspect ? aspect.scores : [0, 0, 0],
+						backgroundColor: ['#781414', '#a33629', '#c28e5c'],
+						borderRadius: 5,
+						barPercentage: 0.46
+					}]
 				},
 				options: {
 					responsive: true,
 					maintainAspectRatio: false,
 					plugins: {
 						legend: { display: false },
-						tooltip: { enabled: false }
+						tooltip: { enabled: hasAspect }
 					},
 					scales: {
 						x: {
@@ -217,10 +232,10 @@
 						},
 						y: {
 							min: 0,
-							max: 100,
+							max: 5,
 							border: { display: false, dash: [4, 4] },
 							grid: { color: borderColor, tickLength: 0 },
-							ticks: { stepSize: 25, color: mutedColor, font: { size: 11 } }
+							ticks: { stepSize: 1, color: mutedColor, font: { size: 11 } }
 						}
 					}
 				}
@@ -232,7 +247,7 @@
 		const borderColor = getCssVar('--border-color', '#e9edf3');
 		const mutedColor = getCssVar('--text-muted', '#8b95a7');
 
-		if (charts.daily) {
+		if (charts.daily && !charts.dailyHasData) {
 			charts.daily.data.datasets[0].backgroundColor = [borderColor];
 			charts.daily.update('none');
 		}

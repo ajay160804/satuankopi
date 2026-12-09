@@ -196,8 +196,11 @@ $items = $pagination['data'] ?? [];
 							<textarea class="form-control" id="create_menu_desc" name="description" rows="2"></textarea>
 						</div>
 						<div class="col-md-6">
-							<label class="form-label" for="create_menu_price">Harga (Rupiah, angka saja)</label>
-							<input type="number" min="0" class="form-control" id="create_menu_price" name="price" value="18000" required>
+							<label class="form-label" for="create_menu_price">Harga (Rupiah)</label>
+							<div class="input-group">
+								<span class="input-group-text">Rp</span>
+								<input type="text" inputmode="numeric" autocomplete="off" class="form-control js-rupiah-input" id="create_menu_price" name="price" value="18.000" placeholder="0" required>
+							</div>
 						</div>
 						<div class="col-md-6">
 							<label class="form-label" for="create_menu_order">Urutan</label>
@@ -311,8 +314,11 @@ $items = $pagination['data'] ?? [];
 							<textarea class="form-control" id="edit_menu_desc" name="description" rows="2"></textarea>
 						</div>
 						<div class="col-md-6">
-							<label class="form-label" for="edit_menu_price">Harga (Rupiah, angka saja)</label>
-							<input type="number" min="0" class="form-control" id="edit_menu_price" name="price" required>
+							<label class="form-label" for="edit_menu_price">Harga (Rupiah)</label>
+							<div class="input-group">
+								<span class="input-group-text">Rp</span>
+								<input type="text" inputmode="numeric" autocomplete="off" class="form-control js-rupiah-input" id="edit_menu_price" name="price" placeholder="0" required>
+							</div>
 						</div>
 						<div class="col-md-6">
 							<label class="form-label" for="edit_menu_order">Urutan</label>
@@ -358,6 +364,24 @@ $items = $pagination['data'] ?? [];
 (function () {
 	var editBaseUrl = <?= json_encode(site_url('menus/edit/')) ?>;
 
+	function formatThousands(val) {
+		var digits = String(val ?? '').replace(/\D/g, '');
+		if (digits === '') {
+			return '';
+		}
+		digits = digits.replace(/^0+(?=\d)/, '');
+		return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+	}
+
+	document.querySelectorAll('.js-rupiah-input').forEach(function (input) {
+		if (input.value !== '') {
+			input.value = formatThousands(input.value);
+		}
+		input.addEventListener('input', function () {
+			input.value = formatThousands(input.value);
+		});
+	});
+
 	document.querySelectorAll('.js-menu-detail').forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			var item = JSON.parse(btn.getAttribute('data-item'));
@@ -396,7 +420,7 @@ $items = $pagination['data'] ?? [];
 			document.getElementById('edit_menu_category').value = String(item.category_id);
 			document.getElementById('edit_menu_name').value = item.name || '';
 			document.getElementById('edit_menu_desc').value = item.description || '';
-			document.getElementById('edit_menu_price').value = item.price || 0;
+			document.getElementById('edit_menu_price').value = formatThousands(item.price ?? 0);
 			document.getElementById('edit_menu_order').value = item.sort_order || 1;
 			document.getElementById('edit_menu_fav').checked = item.is_favorite === 1;
 			document.getElementById('edit_menu_feat').checked = item.is_featured === 1;

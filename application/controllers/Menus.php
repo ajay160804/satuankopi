@@ -70,11 +70,12 @@ class Menus extends Public_Controller
 			return;
 		}
 
-		$values = [
+		$rawPrice = trim((string) $this->input->post('price'));
+		$values   = [
 			'category_id' => trim((string) $this->input->post('category_id')),
 			'name'        => trim((string) $this->input->post('name')),
 			'description' => trim((string) $this->input->post('description')),
-			'price'       => trim((string) $this->input->post('price')),
+			'price'       => (string) preg_replace('/[\.\s]+/', '', $rawPrice),
 			'sort_order'  => trim((string) $this->input->post('sort_order')),
 		];
 		$isFavorite  = $this->input->post('is_favorite') === '1' ? 1 : 0;

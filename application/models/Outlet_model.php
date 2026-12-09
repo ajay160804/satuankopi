@@ -16,6 +16,9 @@ class Outlet_model extends MY_Model
 		'reservation_label',
 		'reservation_url',
 		'maps_url',
+		'google_data_id',
+		'google_place_id',
+		'google_query',
 		'sort_order',
 		'is_active',
 	];
