@@ -5,7 +5,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 use App\Exceptions\ValidationException;
 use App\Services\MediaUploadService;
 
-class Settings extends Public_Controller
+class Settings extends Auth_Controller
 {
 	public function __construct()
 	{

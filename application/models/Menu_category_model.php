@@ -86,4 +86,15 @@ class Menu_category_model extends MY_Model
 
 		return $this->db->count_all_results($this->table) > 0;
 	}
+
+	/**
+	 * Return the next sequential sort_order value for newly created categories.
+	 *
+	 * @return int
+	 */
+	public function getNextSortOrder(): int
+	{
+		$row = $this->db->select_max('sort_order')->get($this->table)->row();
+		return ((int) ($row->sort_order ?? 0)) + 1;
+	}
 }

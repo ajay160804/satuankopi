@@ -33,6 +33,15 @@ class MY_Controller extends CI_Controller
 		$this->setSecurityHeaders();
 		$this->data['app_name']   = env('APP_NAME', 'CodeIgniter 3');
 		$this->data['request_id'] = request_id();
+
+		if (isset($this->session)) {
+			$this->data['current_user'] = [
+				'id'    => $this->session->userdata('user_id') ? (int) $this->session->userdata('user_id') : null,
+				'name'  => (string) ($this->session->userdata('user_name') ?: 'Admin'),
+				'email' => (string) ($this->session->userdata('user_email') ?: ''),
+				'role'  => (string) ($this->session->userdata('user_role') ?: 'Administrator'),
+			];
+		}
 	}
 
 	/**
@@ -358,6 +367,10 @@ class Auth_Controller extends MY_Controller
 	public function __construct()
 	{
 		parent::__construct();
+
+		if (is_cli()) {
+			return;
+		}
 
 		if (!$this->session->userdata('user_id')) {
 			if ($this->input->is_ajax_request()) {

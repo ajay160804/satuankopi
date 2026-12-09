@@ -391,7 +391,7 @@
 				return;
 			}
 
-			var link = event.target.closest('a.sidebar-link, a.sidebar-brand, .breadcrumb-custom a, .z-pagination a, .z-card-footer a.z-page-btn');
+			var link = event.target.closest('a.sidebar-link, a.sidebar-brand, .breadcrumb-custom a, .z-pagination a, .z-card-footer a.z-page-btn, .dropdown-menu a.dropdown-item');
 			if (!link) {
 				return;
 			}

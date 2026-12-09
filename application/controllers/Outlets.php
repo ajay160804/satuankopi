@@ -4,7 +4,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 use App\Exceptions\ValidationException;
 
-class Outlets extends Public_Controller
+class Outlets extends Auth_Controller
 {
 	public function __construct()
 	{

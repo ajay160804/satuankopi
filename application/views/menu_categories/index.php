@@ -1,5 +1,6 @@
 <?php
 $categories = $pagination['data'] ?? [];
+$startNo    = (($pagination['current_page'] - 1) * $pagination['per_page']) + 1;
 ?>
 
 <div class="page-title-bar">
@@ -41,7 +42,7 @@ $categories = $pagination['data'] ?? [];
 		<table class="z-table">
 			<thead>
 				<tr>
-					<th scope="col">Urutan</th>
+					<th scope="col">No</th>
 					<th scope="col">Nama Kategori</th>
 					<th scope="col">Slug</th>
 					<th scope="col">Ikon</th>
@@ -59,21 +60,20 @@ $categories = $pagination['data'] ?? [];
 						</td>
 					</tr>
 				<?php else: ?>
-					<?php foreach ($categories as $cat): ?>
+					<?php foreach ($categories as $idx => $cat): ?>
 						<?php
 						$itemJson = json_encode([
 							'id'          => (int) $cat->id,
 							'name'        => (string) $cat->name,
 							'slug'        => (string) $cat->slug,
 							'icon'        => (string) ($cat->icon ?? 'coffee'),
-							'sort_order'  => (int) $cat->sort_order,
 							'items_count' => (int) ($cat->items_count ?? 0),
 							'is_active'   => (int) $cat->is_active,
 							'updated_at'  => (string) ($cat->updated_at ?? '-'),
 						], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 						?>
 						<tr>
-							<td><span class="badge badge-soft-maroon">#<?= e($cat->sort_order) ?></span></td>
+							<td><span class="badge badge-soft-maroon"><?= e($startNo + $idx) ?></span></td>
 							<td class="fw-semibold"><?= e($cat->name) ?></td>
 							<td><code><?= e($cat->slug) ?></code></td>
 							<td><?= e($cat->icon) ?></td>
@@ -146,22 +146,16 @@ $categories = $pagination['data'] ?? [];
 						<label class="form-label" for="create_cat_slug">Slug URL (Opsional)</label>
 						<input type="text" class="form-control" id="create_cat_slug" name="slug" placeholder="Otomatis dari nama jika dikosongkan">
 					</div>
-					<div class="row g-3">
-						<div class="col-md-6">
-							<label class="form-label" for="create_cat_icon">Ikon</label>
-							<select class="form-select" id="create_cat_icon" name="icon">
-								<option value="coffee">coffee (Kopi)</option>
-								<option value="cup">cup (Non-Coffee)</option>
-								<option value="utensils">utensils (Makanan &amp; Snack)</option>
-								<option value="cake">cake (Pastry / Dessert)</option>
-							</select>
-						</div>
-						<div class="col-md-6">
-							<label class="form-label" for="create_cat_order">Urutan</label>
-							<input type="number" class="form-control" id="create_cat_order" name="sort_order" value="1" required>
-						</div>
+					<div class="mb-3">
+						<label class="form-label" for="create_cat_icon">Ikon</label>
+						<select class="form-select" id="create_cat_icon" name="icon">
+							<option value="coffee">coffee (Kopi)</option>
+							<option value="cup">cup (Non-Coffee)</option>
+							<option value="utensils">utensils (Makanan &amp; Snack)</option>
+							<option value="cake">cake (Pastry / Dessert)</option>
+						</select>
 					</div>
-					<div class="form-check form-switch mt-3">
+					<div class="form-check form-switch">
 						<input class="form-check-input" type="checkbox" id="create_cat_active" name="is_active" value="1" checked>
 						<label class="form-check-label" for="create_cat_active">Aktif tampil di API</label>
 					</div>
@@ -194,7 +188,7 @@ $categories = $pagination['data'] ?? [];
 						<div class="detail-value"><code id="detailCatSlug">-</code></div>
 					</div>
 					<div>
-						<div class="detail-label">Ikon &amp; Urutan</div>
+						<div class="detail-label">Ikon</div>
 						<div class="detail-value" id="detailCatIconOrder">-</div>
 					</div>
 					<div>
@@ -243,22 +237,16 @@ $categories = $pagination['data'] ?? [];
 						<label class="form-label" for="edit_cat_slug">Slug URL</label>
 						<input type="text" class="form-control" id="edit_cat_slug" name="slug">
 					</div>
-					<div class="row g-3">
-						<div class="col-md-6">
-							<label class="form-label" for="edit_cat_icon">Ikon</label>
-							<select class="form-select" id="edit_cat_icon" name="icon">
-								<option value="coffee">coffee (Kopi)</option>
-								<option value="cup">cup (Non-Coffee)</option>
-								<option value="utensils">utensils (Makanan &amp; Snack)</option>
-								<option value="cake">cake (Pastry / Dessert)</option>
-							</select>
-						</div>
-						<div class="col-md-6">
-							<label class="form-label" for="edit_cat_order">Urutan</label>
-							<input type="number" class="form-control" id="edit_cat_order" name="sort_order" required>
-						</div>
+					<div class="mb-3">
+						<label class="form-label" for="edit_cat_icon">Ikon</label>
+						<select class="form-select" id="edit_cat_icon" name="icon">
+							<option value="coffee">coffee (Kopi)</option>
+							<option value="cup">cup (Non-Coffee)</option>
+							<option value="utensils">utensils (Makanan &amp; Snack)</option>
+							<option value="cake">cake (Pastry / Dessert)</option>
+						</select>
 					</div>
-					<div class="form-check form-switch mt-3">
+					<div class="form-check form-switch">
 						<input class="form-check-input" type="checkbox" id="edit_cat_active" name="is_active" value="1">
 						<label class="form-check-label" for="edit_cat_active">Aktif tampil di API</label>
 					</div>
@@ -281,7 +269,7 @@ $categories = $pagination['data'] ?? [];
 			var item = JSON.parse(btn.getAttribute('data-item'));
 			document.getElementById('detailCatName').textContent = item.name || '-';
 			document.getElementById('detailCatSlug').textContent = item.slug || '-';
-			document.getElementById('detailCatIconOrder').textContent = (item.icon || '-') + ' • Urutan #' + item.sort_order;
+			document.getElementById('detailCatIconOrder').textContent = item.icon || '-';
 			document.getElementById('detailCatCount').textContent = (item.items_count || 0) + ' item';
 			document.getElementById('detailCatStatus').textContent = item.is_active === 1 ? 'Aktif' : 'Nonaktif';
 			document.getElementById('detailCatUpdated').textContent = item.updated_at || '-';
@@ -296,7 +284,6 @@ $categories = $pagination['data'] ?? [];
 			document.getElementById('edit_cat_name').value = item.name || '';
 			document.getElementById('edit_cat_slug').value = item.slug || '';
 			document.getElementById('edit_cat_icon').value = item.icon || 'coffee';
-			document.getElementById('edit_cat_order').value = item.sort_order || 1;
 			document.getElementById('edit_cat_active').checked = item.is_active === 1;
 			new bootstrap.Modal(document.getElementById('editCategoryModal')).show();
 		});

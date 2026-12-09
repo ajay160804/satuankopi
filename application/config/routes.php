@@ -50,6 +50,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |		my-controller/my-method	-> my_controller/my_method
 */
 $route['default_controller'] = 'dashboard';
+$route['login'] = 'auth/login';
+$route['logout'] = 'auth/logout';
+$route['profile'] = 'profile/index';
+$route['profile/update'] = 'profile/update';
+$route['profile/password'] = 'profile/password';
 $route['api/health'] = 'welcome/health';
 $route['api/landing'] = 'api/landing';
 $route['api/settings'] = 'api/settings';

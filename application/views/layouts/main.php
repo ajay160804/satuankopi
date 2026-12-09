@@ -132,18 +132,47 @@
 					<i class="ti ti-moon" id="themeToggleIcon"></i>
 				</button>
 
+				<?php
+				$curName = trim((string) ($current_user['name'] ?? 'Admin'));
+				$curRole = (string) ($current_user['role'] ?? 'Satuan Kopi Culture');
+				$curInitials = 'SK';
+				$parts = preg_split('/\s+/', $curName);
+				if (is_array($parts) && count($parts) >= 2) {
+					$curInitials = strtoupper(substr($parts[0], 0, 1) . substr($parts[1], 0, 1));
+				} elseif ($curName !== '') {
+					$curInitials = strtoupper(substr($curName, 0, 2));
+				}
+				?>
 				<div class="dropdown ms-1">
 					<button type="button" class="topbar-user-btn" data-bs-toggle="dropdown" aria-expanded="false">
-						<span class="topbar-avatar">SK</span>
-						<span class="topbar-username d-none d-sm-inline">Admin</span>
+						<span class="topbar-avatar"><?= e($curInitials) ?></span>
+						<span class="topbar-username d-none d-sm-inline"><?= e($curName) ?></span>
 						<i class="ti ti-chevron-down text-muted" style="font-size: 14px;"></i>
 					</button>
 					<ul class="dropdown-menu dropdown-menu-end">
-						<li><h6 class="dropdown-header">Satuan Kopi Culture</h6></li>
-						<li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)"><i class="ti ti-user"></i><span>Profile</span></a></li>
-						<li><a class="dropdown-item d-flex align-items-center gap-2" href="javascript:void(0)"><i class="ti ti-settings"></i><span>Settings</span></a></li>
+						<li>
+							<h6 class="dropdown-header">
+								<?= e($curName) ?>
+								<div class="fw-normal text-muted" style="font-size: 0.72rem;"><?= e($curRole) ?></div>
+							</h6>
+						</li>
+						<li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= e(site_url('profile')) ?>"><i class="ti ti-user"></i><span>Profile</span></a></li>
+						<li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= e(site_url('settings')) ?>"><i class="ti ti-settings"></i><span>Settings</span></a></li>
 						<li><hr class="dropdown-divider"></li>
-						<li><a class="dropdown-item d-flex align-items-center gap-2 text-danger" href="javascript:void(0)"><i class="ti ti-logout"></i><span>Logout</span></a></li>
+						<li>
+							<form method="post"
+								action="<?= e(site_url('logout')) ?>"
+								data-confirm="Apakah Anda yakin ingin keluar dari panel admin?"
+								data-confirm-title="Konfirmasi Logout"
+								data-confirm-yes="Ya, Logout"
+								data-confirm-no="Tidak"
+								data-confirm-variant="danger">
+								<?= csrf_field() ?>
+								<button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
+									<i class="ti ti-logout"></i><span>Logout</span>
+								</button>
+							</form>
+						</li>
 					</ul>
 				</div>
 			</div>

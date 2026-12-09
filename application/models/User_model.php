@@ -46,4 +46,21 @@ class User_model extends MY_Model
 			->get($this->table)
 			->row();
 	}
+
+	/**
+	 * Check whether an email is already used by another user.
+	 *
+	 * @param string   $email
+	 * @param int|null $excludeId
+	 * @return bool
+	 */
+	public function emailExists(string $email, ?int $excludeId = null): bool
+	{
+		$this->db->where('email', $email);
+		if ($excludeId !== null) {
+			$this->db->where('id !=', $excludeId);
+		}
+
+		return $this->db->count_all_results($this->table) > 0;
+	}
 }

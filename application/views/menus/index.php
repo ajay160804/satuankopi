@@ -1,5 +1,6 @@
 <?php
-$items = $pagination['data'] ?? [];
+$items   = $pagination['data'] ?? [];
+$startNo = (($pagination['current_page'] - 1) * $pagination['per_page']) + 1;
 ?>
 
 <div class="page-title-bar">
@@ -54,7 +55,7 @@ $items = $pagination['data'] ?? [];
 		<table class="z-table">
 			<thead>
 				<tr>
-					<th scope="col">Urutan</th>
+					<th scope="col">No</th>
 					<th scope="col">Foto</th>
 					<th scope="col">Menu</th>
 					<th scope="col">Kategori</th>
@@ -73,7 +74,7 @@ $items = $pagination['data'] ?? [];
 						</td>
 					</tr>
 				<?php else: ?>
-					<?php foreach ($items as $item): ?>
+					<?php foreach ($items as $idx => $item): ?>
 						<?php
 						$imgUrl = !empty($item->image_path) ? upload_url($item->image_path) : '';
 						$priceFormatted = 'Rp' . number_format((int) $item->price, 0, ',', '.');
@@ -89,12 +90,11 @@ $items = $pagination['data'] ?? [];
 							'is_favorite'     => (int) $item->is_favorite,
 							'is_featured'     => (int) $item->is_featured,
 							'is_active'       => (int) $item->is_active,
-							'sort_order'      => (int) $item->sort_order,
 							'updated_at'      => (string) ($item->updated_at ?? '-'),
 						], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 						?>
 						<tr>
-							<td><span class="badge badge-soft-maroon">#<?= e($item->sort_order) ?></span></td>
+							<td><span class="badge badge-soft-maroon"><?= e($startNo + $idx) ?></span></td>
 							<td>
 								<?php if ($imgUrl !== ''): ?>
 									<img src="<?= e($imgUrl) ?>" alt="<?= e($item->name) ?>" class="thumb-preview">
@@ -203,10 +203,6 @@ $items = $pagination['data'] ?? [];
 							</div>
 						</div>
 						<div class="col-md-6">
-							<label class="form-label" for="create_menu_order">Urutan</label>
-							<input type="number" class="form-control" id="create_menu_order" name="sort_order" value="1" required>
-						</div>
-						<div class="col-12">
 							<label class="form-label" for="create_menu_file">Foto Menu (Opsional)</label>
 							<input type="file" class="form-control" id="create_menu_file" name="image_file" accept="image/jpeg,image/png,image/webp">
 						</div>
@@ -321,18 +317,14 @@ $items = $pagination['data'] ?? [];
 							</div>
 						</div>
 						<div class="col-md-6">
-							<label class="form-label" for="edit_menu_order">Urutan</label>
-							<input type="number" class="form-control" id="edit_menu_order" name="sort_order" required>
-						</div>
-						<div class="col-12">
 							<label class="form-label" for="edit_menu_file">Ganti Foto Menu (Opsional)</label>
 							<input type="file" class="form-control" id="edit_menu_file" name="image_file" accept="image/jpeg,image/png,image/webp">
-							<div class="mt-2 d-none align-items-center gap-3" id="editMenuPreviewWrap">
-								<img src="" alt="Preview" class="thumb-preview" id="editMenuPreviewImg">
-								<div class="form-check">
-									<input class="form-check-input" type="checkbox" id="edit_menu_remove_img" name="remove_image" value="1">
-									<label class="form-check-label small" for="edit_menu_remove_img">Hapus foto menu</label>
-								</div>
+						</div>
+						<div class="col-12 d-none align-items-center gap-3" id="editMenuPreviewWrap">
+							<img src="" alt="Preview" class="thumb-preview" id="editMenuPreviewImg">
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="edit_menu_remove_img" name="remove_image" value="1">
+								<label class="form-check-label small" for="edit_menu_remove_img">Hapus foto menu</label>
 							</div>
 						</div>
 						<div class="col-12 d-flex flex-wrap gap-4 pt-1">
@@ -421,7 +413,6 @@ $items = $pagination['data'] ?? [];
 			document.getElementById('edit_menu_name').value = item.name || '';
 			document.getElementById('edit_menu_desc').value = item.description || '';
 			document.getElementById('edit_menu_price').value = formatThousands(item.price ?? 0);
-			document.getElementById('edit_menu_order').value = item.sort_order || 1;
 			document.getElementById('edit_menu_fav').checked = item.is_favorite === 1;
 			document.getElementById('edit_menu_feat').checked = item.is_featured === 1;
 			document.getElementById('edit_menu_active').checked = item.is_active === 1;

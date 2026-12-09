@@ -5,7 +5,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 use App\Exceptions\ValidationException;
 use App\Services\MediaUploadService;
 
-class Menus extends Public_Controller
+class Menus extends Auth_Controller
 {
 	public function __construct()
 	{
@@ -76,7 +76,6 @@ class Menus extends Public_Controller
 			'name'        => trim((string) $this->input->post('name')),
 			'description' => trim((string) $this->input->post('description')),
 			'price'       => (string) preg_replace('/[\.\s]+/', '', $rawPrice),
-			'sort_order'  => trim((string) $this->input->post('sort_order')),
 		];
 		$isFavorite  = $this->input->post('is_favorite') === '1' ? 1 : 0;
 		$isFeatured  = $this->input->post('is_featured') === '1' ? 1 : 0;
@@ -89,7 +88,6 @@ class Menus extends Public_Controller
 				'name'        => ['label' => 'Nama Menu', 'rules' => 'trim|required|max_length[120]'],
 				'description' => ['label' => 'Deskripsi', 'rules' => 'trim|max_length[300]'],
 				'price'       => ['label' => 'Harga', 'rules' => 'trim|required|is_natural'],
-				'sort_order'  => ['label' => 'Urutan', 'rules' => 'trim|required|integer'],
 			], $values);
 
 			if (!$this->menuCategories->find((int) $validated['category_id'])) {
@@ -125,7 +123,7 @@ class Menus extends Public_Controller
 				'is_favorite' => $isFavorite,
 				'is_featured' => $isFeatured,
 				'is_active'   => $isActive,
-				'sort_order'  => (int) $validated['sort_order'],
+				'sort_order'  => $item !== null ? (int) $item->sort_order : $this->menuItems->getNextSortOrder(),
 			];
 
 			if ($item !== null) {

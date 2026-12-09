@@ -4,7 +4,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 use App\Exceptions\ValidationException;
 
-class Menu_categories extends Public_Controller
+class Menu_categories extends Auth_Controller
 {
 	public function __construct()
 	{
@@ -67,19 +67,17 @@ class Menu_categories extends Public_Controller
 		$name      = trim((string) $this->input->post('name'));
 		$slugInput = trim((string) $this->input->post('slug'));
 		$values    = [
-			'name'       => $name,
-			'slug'       => $this->slugify($slugInput !== '' ? $slugInput : $name),
-			'icon'       => trim((string) $this->input->post('icon')),
-			'sort_order' => trim((string) $this->input->post('sort_order')),
+			'name' => $name,
+			'slug' => $this->slugify($slugInput !== '' ? $slugInput : $name),
+			'icon' => trim((string) $this->input->post('icon')),
 		];
 		$isActive = $this->input->post('is_active') === '1' ? 1 : 0;
 
 		try {
 			$validated = $this->validate([
-				'name'       => ['label' => 'Nama Kategori', 'rules' => 'trim|required|max_length[100]'],
-				'slug'       => ['label' => 'Slug', 'rules' => 'trim|required|max_length[120]'],
-				'icon'       => ['label' => 'Ikon', 'rules' => 'trim|required|max_length[50]'],
-				'sort_order' => ['label' => 'Urutan', 'rules' => 'trim|required|integer'],
+				'name' => ['label' => 'Nama Kategori', 'rules' => 'trim|required|max_length[100]'],
+				'slug' => ['label' => 'Slug', 'rules' => 'trim|required|max_length[120]'],
+				'icon' => ['label' => 'Ikon', 'rules' => 'trim|required|max_length[50]'],
 			], $values);
 
 			$excludeId = $category ? (int) $category->id : null;
@@ -91,7 +89,7 @@ class Menu_categories extends Public_Controller
 				'name'       => $validated['name'],
 				'slug'       => $validated['slug'],
 				'icon'       => $validated['icon'],
-				'sort_order' => (int) $validated['sort_order'],
+				'sort_order' => $category !== null ? (int) $category->sort_order : $this->menuCategories->getNextSortOrder(),
 				'is_active'  => $isActive,
 			];
 

@@ -4,7 +4,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 use App\Services\GoogleMapsMonitorService;
 
-class Dashboard extends Public_Controller
+class Dashboard extends Auth_Controller
 {
 	public function __construct()
 	{
