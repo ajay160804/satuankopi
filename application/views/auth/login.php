@@ -5,9 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= e($title ?? 'Login Admin') ?> | Satuan Kopi Culture</title>
 
-	<link rel="icon" type="image/png" href="<?= e(base_url('favicon.png')) ?>">
-	<link rel="shortcut icon" type="image/png" href="<?= e(base_url('favicon.png')) ?>">
-	<link rel="apple-touch-icon" href="<?= e(base_url('favicon.png')) ?>">
+	<link rel="icon" type="image/png" href="<?= e(base_url('favicon.png?v=2')) ?>">
+	<link rel="shortcut icon" type="image/png" href="<?= e(base_url('favicon.png?v=2')) ?>">
+	<link rel="apple-touch-icon" href="<?= e(base_url('favicon.png?v=2')) ?>">
 
 	<script>
 		(function () {
@@ -54,12 +54,12 @@
 			color: #ffffff;
 		}
 		.auth-logo {
-			width: 46px;
-			height: 46px;
-			border-radius: 10px;
+			width: 48px;
+			height: 48px;
+			border-radius: 50%;
 			object-fit: cover;
-			border: 1px solid rgba(255, 255, 255, 0.25);
-			background-color: var(--satkop-maroon-darker);
+			border: 1.5px solid rgba(244, 230, 216, 0.38);
+			background-color: transparent;
 		}
 		.auth-body {
 			padding: 1.65rem 1.75rem;
@@ -70,7 +70,7 @@
 	<main class="auth-shell">
 		<div class="auth-card">
 			<div class="auth-header">
-				<img src="<?= e(asset('images/logo-satkop.png')) ?>" alt="Satuan Kopi Culture" class="auth-logo">
+				<img src="<?= e(asset('images/logo-satkop.png?v=2')) ?>" alt="Satuan Kopi Culture" class="auth-logo">
 				<div>
 					<div class="brand-title" style="font-size: 16px;">SATUAN KOPI</div>
 					<div class="brand-subtitle">CULTURE</div>

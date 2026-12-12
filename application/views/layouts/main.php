@@ -5,9 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= e($title ?? 'Dashboard') ?> | Satuan Kopi Culture</title>
 
-	<link rel="icon" type="image/png" href="<?= e(base_url('favicon.png')) ?>">
-	<link rel="shortcut icon" type="image/png" href="<?= e(base_url('favicon.png')) ?>">
-	<link rel="apple-touch-icon" href="<?= e(base_url('favicon.png')) ?>">
+	<link rel="icon" type="image/png" href="<?= e(base_url('favicon.png?v=2')) ?>">
+	<link rel="shortcut icon" type="image/png" href="<?= e(base_url('favicon.png?v=2')) ?>">
+	<link rel="apple-touch-icon" href="<?= e(base_url('favicon.png?v=2')) ?>">
 
 	<script>
 		(function () {
@@ -32,7 +32,7 @@
 	<div class="satkop-page-loader is-visible" id="satkopPageLoader" role="status" aria-live="polite" aria-label="Memuat halaman">
 		<div class="satkop-loader-content">
 			<div class="satkop-loader-brand">
-				<img class="satkop-loader-logo" src="<?= e(asset('images/logo-satkop.png')) ?>" alt="Satuan Kopi Culture">
+				<img class="satkop-loader-logo" src="<?= e(asset('images/logo-satkop.png?v=2')) ?>" alt="Satuan Kopi Culture">
 				<div class="satkop-loader-text">
 					<span class="satkop-loader-title">Satuan Kopi</span>
 					<span class="satkop-loader-subtitle">CULTURE</span>
@@ -48,7 +48,7 @@
 
 	<aside class="app-sidebar" aria-label="Sidebar Navigation">
 		<a class="sidebar-brand" href="<?= e(base_url()) ?>">
-			<img class="sidebar-brand-logo" src="<?= e(asset('images/logo-satkop.png')) ?>" alt="Satuan Kopi Culture Logo">
+			<img class="sidebar-brand-logo" src="<?= e(asset('images/logo-satkop.png?v=2')) ?>" alt="Satuan Kopi Culture Logo">
 			<span class="sidebar-brand-text">
 				<span class="brand-title">SATUAN KOPI</span>
 				<span class="brand-subtitle">CULTURE</span>
